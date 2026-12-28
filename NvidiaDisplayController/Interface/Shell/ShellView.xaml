@@ -14,6 +14,7 @@
     Width="600"
     SizeToContent="Height"
     WindowStartupLocation="CenterScreen"
+    ShowInTaskbar="True"
     WindowStyle="ToolWindow"
     ResizeMode="CanMinimize"
     TitleCharacterCasing="Normal"
@@ -65,6 +66,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" MinHeight="130" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -181,7 +183,39 @@
         <Grid
             VerticalAlignment="Center"
             HorizontalAlignment="Center"
+            Margin="5,0,5,0"
             Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Button
+                Style="{DynamicResource DarkThemeButtonStyle}"
+                Grid.Column="0"
+                MinWidth="90"
+                Margin="5"
+                Content="Move to tray"
+                Click="MoveToTray_Click" />
+            <Button
+                Style="{DynamicResource DarkThemeButtonStyle}"
+                Grid.Column="1"
+                MinWidth="75"
+                Margin="5"
+                Content="Minimize"
+                Click="MinimizeWindow_Click" />
+            <Button
+                Style="{DynamicResource DarkThemeButtonStyle}"
+                Grid.Column="2"
+                MinWidth="75"
+                Margin="5"
+                Content="Exit"
+                Click="ExitApplication_Click" />
+        </Grid>
+        <Grid
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Grid.Row="5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
                 <ColumnDefinition />

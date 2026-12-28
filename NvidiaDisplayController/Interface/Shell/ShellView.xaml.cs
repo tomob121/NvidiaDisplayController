@@ -11,7 +11,6 @@ using NvidiaDisplayController.Global.Controllers;
 using NvidiaDisplayController.Global.Extensions;
 using Application = System.Windows.Application;
 using System.Windows.Interop;
-using System.Windows.Input;
 
 namespace NvidiaDisplayController.Interface.Shell;
 
@@ -67,9 +66,17 @@ public partial class ShellView
         _notifyIcon.Icon = new Icon("Resources/desktop.ico");
         _notifyIcon.Visible = true;
 
-        // show the window when left clicking the tray icon
-        _notifyIcon.MouseClick += (s, e) => { 
-            if (e.Button == MouseButtons.Left) DoShow(); 
+        _notifyIcon.MouseClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left)
+                DoShow();
+        };
+
+        // WinForms raises MouseDoubleClick on tray double-click and does not raise MouseClick for the second click
+        _notifyIcon.MouseDoubleClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left)
+                DoShow();
         };
 
         _notifyIcon.ContextMenuStrip = new ContextMenuStrip();
@@ -99,7 +106,7 @@ public partial class ShellView
 
     private void ExitEvent(object? sender, EventArgs args)
     {
-        Application.Current.Shutdown();
+        ExitApplication();
     }
 
     private void OpenEvent(object? sender, EventArgs args)
@@ -122,11 +129,51 @@ public partial class ShellView
         Topmost = false;
     }
 
-    protected override void OnStateChanged(EventArgs e)
+    public void MoveToTray()
     {
-        if (WindowState == WindowState.Minimized)
-            Hide();
+        Hide();
+    }
 
-        base.OnStateChanged(e);
+    public void MinimizeToTaskbar()
+    {
+        WindowState = WindowState.Minimized;
+    }
+
+    public void ExitApplication()
+    {
+        DisposeNotifyIcon();
+        Application.Current.Shutdown();
+    }
+
+    private void DisposeNotifyIcon()
+    {
+        if (_notifyIcon == null)
+            return;
+
+        _notifyIcon.Visible = false;
+        _notifyIcon.Dispose();
+        _notifyIcon = null;
+    }
+
+    private void MoveToTray_Click(object sender, RoutedEventArgs e)
+    {
+        MoveToTray();
+    }
+
+    private void MinimizeWindow_Click(object sender, RoutedEventArgs e)
+    {
+        MinimizeToTaskbar();
+    }
+
+    private void ExitApplication_Click(object sender, RoutedEventArgs e)
+    {
+        ExitApplication();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        GlobalEvents.UpdateToolTip -= OnUpdateToolTip;
+        DisposeNotifyIcon();
+        base.OnClosed(e);
     }
 }
